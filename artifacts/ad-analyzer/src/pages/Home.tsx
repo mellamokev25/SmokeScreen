@@ -102,7 +102,7 @@ export default function Home() {
                   transition={{ delay: 0.2 }}
                   className="text-lg sm:text-xl text-white/60 max-w-2xl mx-auto leading-relaxed"
                 >
-                  Upload a screenshot of any ad from Google, TikTok, Instagram, or YouTube.
+                  Upload a screenshot of any ad you're seeing.
                   SmokeScreen uncovers the target audience, marketing tactics, and estimated budget instantly.
                 </motion.p>
               </div>

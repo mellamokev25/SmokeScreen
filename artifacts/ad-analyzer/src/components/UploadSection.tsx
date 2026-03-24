@@ -65,7 +65,7 @@ export function UploadSection({ onAnalyze, isAnalyzing }: UploadSectionProps) {
             Upload Ad Screenshot
           </h2>
           <p className="text-muted-foreground text-sm sm:text-base">
-            Drop a screenshot of any ad you saw online. Our AI will decode its strategy, audience, and spend.
+            Drop a screenshot of any ad you're seeing. Our AI will decode its strategy, audience, and spend.
           </p>
         </div>
 
