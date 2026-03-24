@@ -5,18 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  AdAnalysis,
+  AnalyzeAdBody,
+  ErrorResponse,
+  HealthStatus,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +107,95 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Analyzes an uploaded ad screenshot and returns detailed marketing insights
+ * @summary Analyze an ad screenshot
+ */
+export const getAnalyzeAdUrl = () => {
+  return `/api/ads/analyze`;
+};
+
+export const analyzeAd = async (
+  analyzeAdBody: AnalyzeAdBody,
+  options?: RequestInit,
+): Promise<AdAnalysis> => {
+  const formData = new FormData();
+  formData.append(`image`, analyzeAdBody.image);
+  if (analyzeAdBody.platform !== undefined) {
+    formData.append(`platform`, analyzeAdBody.platform);
+  }
+
+  return customFetch<AdAnalysis>(getAnalyzeAdUrl(), {
+    ...options,
+    method: "POST",
+    body: formData,
+  });
+};
+
+export const getAnalyzeAdMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeAd>>,
+    TError,
+    { data: BodyType<AnalyzeAdBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeAd>>,
+  TError,
+  { data: BodyType<AnalyzeAdBody> },
+  TContext
+> => {
+  const mutationKey = ["analyzeAd"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeAd>>,
+    { data: BodyType<AnalyzeAdBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeAd(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeAdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeAd>>
+>;
+export type AnalyzeAdMutationBody = BodyType<AnalyzeAdBody>;
+export type AnalyzeAdMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Analyze an ad screenshot
+ */
+export const useAnalyzeAd = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeAd>>,
+    TError,
+    { data: BodyType<AnalyzeAdBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeAd>>,
+  TError,
+  { data: BodyType<AnalyzeAdBody> },
+  TContext
+> => {
+  return useMutation(getAnalyzeAdMutationOptions(options));
+};

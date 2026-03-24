@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,6 +9,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: ads
+    description: Ad analysis operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,47 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /ads/analyze:
+    post:
+      operationId: analyzeAd
+      tags: [ads]
+      summary: Analyze an ad screenshot
+      description: Analyzes an uploaded ad screenshot and returns detailed marketing insights
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: The ad screenshot image file
+                platform:
+                  type: string
+                  description: The platform where the ad was seen (optional)
+              required:
+                - image
+      responses:
+        "200":
+          description: Analysis complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdAnalysis"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +75,94 @@ components:
           type: string
       required:
         - status
-
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    AdAnalysis:
+      type: object
+      properties:
+        targetAudience:
+          type: string
+          description: Description of who the ad is targeting
+        advertisingGoal:
+          type: string
+          description: What the advertiser is trying to achieve
+        whyShownToViewer:
+          type: string
+          description: Why this ad was likely shown to the viewer
+        marketingStrategy:
+          type: string
+          description: The overall marketing strategy being employed
+        marketingTactics:
+          type: array
+          items:
+            type: string
+          description: Specific tactics and techniques used in the ad
+        estimatedAdSpend:
+          type: string
+          description: Estimated campaign ad spend range
+        honestyRating:
+          type: object
+          properties:
+            score:
+              type: number
+              description: Honesty score from 1-10
+            assessment:
+              type: string
+              description: Description of any misleading elements or honest claims
+          required:
+            - score
+            - assessment
+        qualityRating:
+          type: object
+          properties:
+            score:
+              type: number
+              description: Overall quality score from 1-10
+            assessment:
+              type: string
+              description: Explanation of the quality rating
+          required:
+            - score
+            - assessment
+        platform:
+          type: string
+          description: Detected or confirmed platform
+        adFormat:
+          type: string
+          description: Type/format of the ad
+        findMoreInfo:
+          type: array
+          items:
+            type: object
+            properties:
+              tool:
+                type: string
+              description:
+                type: string
+              url:
+                type: string
+            required:
+              - tool
+              - description
+          description: Tools and platforms to find more info about this ad
+        summary:
+          type: string
+          description: A brief overall summary of the ad analysis
+      required:
+        - targetAudience
+        - advertisingGoal
+        - whyShownToViewer
+        - marketingStrategy
+        - marketingTactics
+        - estimatedAdSpend
+        - honestyRating
+        - qualityRating
+        - platform
+        - adFormat
+        - findMoreInfo
+        - summary

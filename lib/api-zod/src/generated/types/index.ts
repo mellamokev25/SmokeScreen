@@ -6,4 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./adAnalysis";
+export * from "./adAnalysisFindMoreInfoItem";
+export * from "./adAnalysisHonestyRating";
+export * from "./adAnalysisQualityRating";
+export * from "./analyzeAdBody";
+export * from "./errorResponse";
 export * from "./healthStatus";

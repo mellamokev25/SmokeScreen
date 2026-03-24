@@ -8,3 +8,59 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export type AdAnalysisHonestyRating = {
+  /** Honesty score from 1-10 */
+  score: number;
+  /** Description of any misleading elements or honest claims */
+  assessment: string;
+};
+
+export type AdAnalysisQualityRating = {
+  /** Overall quality score from 1-10 */
+  score: number;
+  /** Explanation of the quality rating */
+  assessment: string;
+};
+
+export type AdAnalysisFindMoreInfoItem = {
+  tool: string;
+  description: string;
+  url?: string;
+};
+
+export interface AdAnalysis {
+  /** Description of who the ad is targeting */
+  targetAudience: string;
+  /** What the advertiser is trying to achieve */
+  advertisingGoal: string;
+  /** Why this ad was likely shown to the viewer */
+  whyShownToViewer: string;
+  /** The overall marketing strategy being employed */
+  marketingStrategy: string;
+  /** Specific tactics and techniques used in the ad */
+  marketingTactics: string[];
+  /** Estimated campaign ad spend range */
+  estimatedAdSpend: string;
+  honestyRating: AdAnalysisHonestyRating;
+  qualityRating: AdAnalysisQualityRating;
+  /** Detected or confirmed platform */
+  platform: string;
+  /** Type/format of the ad */
+  adFormat: string;
+  /** Tools and platforms to find more info about this ad */
+  findMoreInfo: AdAnalysisFindMoreInfoItem[];
+  /** A brief overall summary of the ad analysis */
+  summary: string;
+}
+
+export type AnalyzeAdBody = {
+  /** The ad screenshot image file */
+  image: Blob;
+  /** The platform where the ad was seen (optional) */
+  platform?: string;
+};

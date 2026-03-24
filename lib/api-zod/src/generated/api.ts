@@ -14,3 +14,56 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Analyzes an uploaded ad screenshot and returns detailed marketing insights
+ * @summary Analyze an ad screenshot
+ */
+export const AnalyzeAdBody = zod.object({
+  image: zod.instanceof(File).describe("The ad screenshot image file"),
+  platform: zod
+    .string()
+    .optional()
+    .describe("The platform where the ad was seen (optional)"),
+});
+
+export const AnalyzeAdResponse = zod.object({
+  targetAudience: zod
+    .string()
+    .describe("Description of who the ad is targeting"),
+  advertisingGoal: zod
+    .string()
+    .describe("What the advertiser is trying to achieve"),
+  whyShownToViewer: zod
+    .string()
+    .describe("Why this ad was likely shown to the viewer"),
+  marketingStrategy: zod
+    .string()
+    .describe("The overall marketing strategy being employed"),
+  marketingTactics: zod
+    .array(zod.string())
+    .describe("Specific tactics and techniques used in the ad"),
+  estimatedAdSpend: zod.string().describe("Estimated campaign ad spend range"),
+  honestyRating: zod.object({
+    score: zod.number().describe("Honesty score from 1-10"),
+    assessment: zod
+      .string()
+      .describe("Description of any misleading elements or honest claims"),
+  }),
+  qualityRating: zod.object({
+    score: zod.number().describe("Overall quality score from 1-10"),
+    assessment: zod.string().describe("Explanation of the quality rating"),
+  }),
+  platform: zod.string().describe("Detected or confirmed platform"),
+  adFormat: zod.string().describe("Type\/format of the ad"),
+  findMoreInfo: zod
+    .array(
+      zod.object({
+        tool: zod.string(),
+        description: zod.string(),
+        url: zod.string().optional(),
+      }),
+    )
+    .describe("Tools and platforms to find more info about this ad"),
+  summary: zod.string().describe("A brief overall summary of the ad analysis"),
+});
