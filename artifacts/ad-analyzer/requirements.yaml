@@ -1,0 +1,13 @@
+packages:
+  "framer-motion": "For premium page transitions, layout animations, and stagger effects"
+  "react-dropzone": "Robust handling of drag-and-drop file uploads"
+  "lucide-react": "High quality icons for the UI"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to merge tailwind classes without style conflicts"
+  "@radix-ui/react-slot": "For component composition"
+
+images: []
+
+notes:
+  - "The app uses a dark-mode default premium aesthetic."
+  - "The generated useAnalyzeAd hook from @workspace/api-client-react is used to handle the multipart/form-data upload."
